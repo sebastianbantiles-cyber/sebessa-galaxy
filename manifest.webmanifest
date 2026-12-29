@@ -1,0 +1,24 @@
+{
+  "name": "Sebessa Galaxy",
+  "short_name": "Sebessa",
+  "description": "Explore a galaxy of love and surprises",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070105",
+  "theme_color": "#170619",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
