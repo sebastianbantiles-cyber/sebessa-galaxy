@@ -416,7 +416,7 @@ const wcss=document.createElement('style');wcss.textContent='#sol.land #sinfo,#s
 el.insertAdjacentHTML('beforeend','<div id="wpad"><button data-k="w" aria-label="Forward">▲</button><button data-k="a" aria-label="Left">◀</button><button data-k="s" aria-label="Back">▼</button><button data-k="d" aria-label="Right">▶</button></div><div id="whint">Drag to look around.</div>');
 el.querySelectorAll('#wpad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>held[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>delete held[k]});
 {const pad=document.getElementById('wpad'),J=window.joy={x:0,y:0};let id=null;
-const css=document.createElement('style');css.textContent='#wpad{grid-template-columns:128px!important}#wstick{position:relative;width:128px;height:128px;border-radius:50%;background:#ff9cc833;border:2px solid #ff9cc899;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#wstick i{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:#ff5cab;box-shadow:0 0 14px #ff2d8a;pointer-events:none}';document.head.appendChild(css);
+const css=document.createElement('style');css.textContent='#sol.land #wpad{display:grid;z-index:12}#wpad{grid-template-columns:128px!important}#wstick{position:relative;width:128px;height:128px;border-radius:50%;background:#a855f714;border:2px solid #a855f766;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#wstick i{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:#a855f766;box-shadow:0 0 8px #9333ea55;pointer-events:none}';document.head.appendChild(css);
 pad.innerHTML='<div id="wstick" role="application" aria-label="Walk joystick"><i></i></div>';
 const st=pad.firstChild,knob=st.firstChild,end=()=>{id=null;J.x=J.y=0;knob.style.transform=''};
 const move=e=>{if(e.pointerId!==id)return;const b=st.getBoundingClientRect();let x=(e.clientX-b.left-b.width/2)/44,y=(e.clientY-b.top-b.height/2)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}knob.style.transform=`translate(${x*37}px,${y*37}px)`;J.x=l<.15?0:x;J.y=l<.15?0:-y};
@@ -1820,4 +1820,8 @@ function loop(now){requestAnimationFrame(loop);const w=window.nyWalk,s=document.
 const hook=window.nyHook;window.nyHook=(three,world)=>{if(hook)hook(three,world);if(W===world)return;T=three;W=world;build()};
 const btn=document.createElement('button');btn.id='toside';btn.textContent='🚶 Sidewalk';document.getElementById('sol').appendChild(btn);
 btn.onclick=()=>{t0=0;unlock();play();px=X+23.5;pz=Z+.4;pa=Math.PI/2;Object.assign(window.nyWalk,{x:px,z:pz,a:pa,p:0});pov=aim=true};requestAnimationFrame(loop)})();</script>
+<style>/* see-through purple buttons */
+button:not(#vopts button){background:#a855f733!important;color:#f3e8ff!important;border-color:#a855f777!important}
+button[aria-pressed=true]:not(#vopts button){background:#a855f7aa!important;border-color:#d8b4fe!important;color:#fff!important}
+#vopts button[aria-pressed=true]{border-color:#a855f7!important}</style>
 </body></html>
