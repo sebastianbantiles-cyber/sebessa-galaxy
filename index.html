@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8">
 <script>/* iPhone: play sounds even when the silent switch is on */try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}</script>
+<script>/* keep every sound player awake on phones, tablets and computers */
+(()=>{const Base=window.AudioContext||window.webkitAudioContext;if(!Base)return;const all=[];
+const kick=c=>{if(document.hidden||c.state==='closed'||c.held)return;try{if(c.state!=='running')c.resume().catch(()=>{});
+const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}};
+class Shared extends Base{constructor(...a){super(...a);all.push(this);kick(this)}suspend(){this.held=!document.hidden;return super.suspend()}resume(){this.held=false;return super.resume()}}
+window.AudioContext=window.webkitAudioContext=Shared;
+const wake=()=>all.forEach(kick);
+for(const e of['pointerup','touchend','mousedown','click','keydown'])addEventListener(e,wake,true);
+addEventListener('pageshow',wake);document.addEventListener('visibilitychange',()=>setTimeout(wake,100))})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A galaxy of love for you</title>
 <meta name="claude:search" content="An animated love galaxy with a blooming pink bouquet, a pink spiral and “I love you” orbiting in many languages. Tap a phrase to see its language, and drag to turn the view. A romantic greeting page.">
@@ -405,6 +415,14 @@ let world=null,wcam,made=null,hx=0,hy=0,walk={x:0,z:40,a:0,p:0},held={},tap={t:0
 const wcss=document.createElement('style');wcss.textContent='#sol.land #sinfo,#sol.land #sfoot{display:none}#wpad{position:absolute;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,48px);gap:4px}#wpad button{height:48px;touch-action:none;user-select:none;-webkit-user-select:none}#wpad [data-k=w]{grid-column:2}#wpad [data-k=a]{grid-column:1}#whint{position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));font-size:12px;max-width:45%;text-align:right;text-shadow:0 1px 4px #000;display:none}#sol.land #whint{display:block}';document.head.appendChild(wcss);
 el.insertAdjacentHTML('beforeend','<div id="wpad"><button data-k="w" aria-label="Forward">▲</button><button data-k="a" aria-label="Left">◀</button><button data-k="s" aria-label="Back">▼</button><button data-k="d" aria-label="Right">▶</button></div><div id="whint">Drag to look around.</div>');
 el.querySelectorAll('#wpad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>held[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>delete held[k]});
+{const pad=document.getElementById('wpad'),J=window.joy={x:0,y:0};let id=null;
+const css=document.createElement('style');css.textContent='#wpad{grid-template-columns:128px!important}#wstick{position:relative;width:128px;height:128px;border-radius:50%;background:#ff9cc833;border:2px solid #ff9cc899;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#wstick i{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:#ff5cab;box-shadow:0 0 14px #ff2d8a;pointer-events:none}';document.head.appendChild(css);
+pad.innerHTML='<div id="wstick" role="application" aria-label="Walk joystick"><i></i></div>';
+const st=pad.firstChild,knob=st.firstChild,end=()=>{id=null;J.x=J.y=0;knob.style.transform=''};
+const move=e=>{if(e.pointerId!==id)return;const b=st.getBoundingClientRect();let x=(e.clientX-b.left-b.width/2)/44,y=(e.clientY-b.top-b.height/2)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}knob.style.transform=`translate(${x*37}px,${y*37}px)`;J.x=l<.15?0:x;J.y=l<.15?0:-y};
+st.onpointerdown=e=>{e.preventDefault();id=e.pointerId;st.setPointerCapture(id);move(e)};st.onpointermove=move;
+st.onpointerup=st.onpointercancel=st.onlostpointercapture=e=>{if(e.pointerId===id)end()};
+addEventListener('blur',end);document.addEventListener('visibilitychange',end)}
 const KM={w:'w',a:'a',s:'s',d:'d',arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
 // never leave a direction stuck down: clear on focus loss, shortcuts and lost touches
 const stopAll=()=>{for(const k in held)delete held[k]};
@@ -1227,7 +1245,7 @@ function land(){const w=new T.Scene();w.background=new T.Color('#8fc4f0');w.fog=
 return w}
 function enter(){stopAll();made=made||land();world=made;window.nyHook&&nyHook(T,world);window.nyWalk=walk;wcam=new T.PerspectiveCamera(70,1,.1,1000);Object.assign(walk,{x:0,z:2,a:0,p:.16});el.classList.add('land');lab.hidden=true;q('sback').textContent='🚀 Go to space'}
 function leave(){world=null;held={};el.classList.remove('land');q('sback').textContent='Back to the love galaxy'}
-function stroll(dt){const f=(held.w||0)-(held.s||0),r=(held.d||0)-(held.a||0),v=dt*16,sn=Math.sin(walk.a),cs=Math.cos(walk.a);
+function stroll(dt){const j=window.joy||{x:0,y:0},f=Math.max(-1,Math.min(1,(held.w||0)-(held.s||0)+j.y)),r=Math.max(-1,Math.min(1,(held.d||0)-(held.a||0)+j.x)),v=dt*16,sn=Math.sin(walk.a),cs=Math.cos(walk.a);
  walk.x=Math.max(-190,Math.min(190,walk.x+(-sn*f+cs*r)*v));walk.z=Math.max(-190,Math.min(190,walk.z+(-cs*f-sn*r)*v));
  wcam.aspect=innerWidth/innerHeight;wcam.updateProjectionMatrix();wcam.position.set(walk.x,hill(walk.x,walk.z)+3,walk.z);wcam.rotation.set(walk.p,walk.a,0,'YXZ');world.userData.tick(performance.now(),walk);window.nyHook&&nyHook(T,world);window.nyTick&&nyTick(walk);for(const c of world.userData.clouds||[])c.position.x=(c.userData.x+performance.now()*c.userData.v+450)%900-450;{let m=world.userData.moon;if(!m){// sky moon: lit from one side, dark part melts into the blue
  m=world.userData.moon=new T.Mesh(new T.SphereGeometry(17,128,96),new T.ShaderMaterial({uniforms:{map:{value:skyMoonSkin()}},transparent:true,depthWrite:false,vertexShader:'varying vec2 u;varying vec3 n;void main(){u=uv;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D map;varying vec2 u;varying vec3 n;void main(){float l=smoothstep(-0.05,0.55,dot(n,normalize(vec3(0.75,0.25,0.6))));vec3 c=texture2D(map,u).rgb;gl_FragColor=vec4(c,l*0.95*smoothstep(0.0,0.18,n.z));}'}));m.rotation.y=-1.9;world.add(m)}
@@ -1322,7 +1340,9 @@ const home=$('home').onclick;$('home').onclick=e=>{home(e);startOnEarth()};
  let ctx,gain,on=true,level=1,walked=0;
  const btn=document.createElement('button');btn.textContent='🔊';btn.setAttribute('aria-label','Music on or off');
  btn.style.cssText='position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:1000;width:44px;height:44px;padding:0';document.body.appendChild(btn);
- const set=()=>{if(gain)gain.gain.setTargetAtTime(on&&!rk?.22*level:0,ctx.currentTime,.4)};
+ const other=()=>window.sideOn||[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.muted);
+ const set=()=>{if(gain){const q=on&&!rk&&!other()?.45*level:0;gain.gain.setTargetAtTime(q,ctx.currentTime,q?.4:.08)}};
+ setInterval(()=>set(),200);
  const wake=()=>{if(!AC)return;if(!ctx){ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
    ctx.decodeAudioData(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,b=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(gain);s.start();set()},()=>{btn.hidden=true})}
   if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})};
@@ -1365,7 +1385,7 @@ const home=$('home').onclick;$('home').onclick=e=>{home(e);startOnEarth()};
   const phone=Math.max(0,Math.min(1,(22-Math.hypot(p.x+2.2,p.z-166))/16));
   let lv=0;if(window.laptopLid){const at=laptopLid.getWorldPosition(laptopLid.position.clone());lv=Math.max(0,Math.min(1,(6.5-Math.hypot(p.x-at.x,p.z-at.z))/3))}laptop(lv);promSong(window.promMusic?Math.max(0,Math.min(1,(30-Math.hypot(p.x-115,p.z-115))/10)):0);
   couple(Math.max(0,Math.min(1,(11-Math.hypot(p.x+16.8,p.z+19.1))/5))*(1-lv));
-  const l=near?0:(1-phone)*(1-close)*(1-lap)*(1-prom);if(Math.abs(l-level)>.02||(l===0)!==(level===0)){level=l;set()}};
+  const l=near||phone>0||close>0||lap>0||prom>0?0:1;if(Math.abs(l-level)>.02||(l===0)!==(level===0)){level=l;set()}};
  setInterval(()=>{if(level<1&&Date.now()-walked>1500){level=1;near=false;set()}if(Date.now()-walked>1500&&close)couple(0);if(Date.now()-walked>1500&&lap)laptop(0);if(Date.now()-walked>1500&&prom)promSong(0)},500)}
 </script>
 <style>#sol.land #sback{display:none!important}</style>
@@ -1646,7 +1666,7 @@ const play=()=>vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})}).f
 snd.onclick=()=>{vid.muted=false;play()};
 shut.onclick=()=>{if(!manual)closed=true;hide()};
 /* iPhone only allows sound after the video has been started once by a tap */
-const prime=()=>{if(primed||showing)return;primed=true;vid.muted=false;const r=vid.play();if(r)r.then(()=>{if(!showing){vid.pause();vid.currentTime=0}}).catch(()=>{primed=false})};
+const prime=()=>{if(primed||showing)return;primed=true;vid.muted=false;const r=vid.play();vid.pause();if(r)r.catch(()=>{})};
 addEventListener('touchend',prime,true);addEventListener('click',prime,true);
 function hide(){manual=false;showing=false;hall.style.display='none';vid.pause();vid.currentTime=0}
 function skyVideo(on){
@@ -1781,7 +1801,7 @@ function play(){if(!buf)return;if(src)src.stop();src=ac.createBufferSource();src
 function unlock(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A();vol=ac.createGain();vol.gain.value=0;vol.connect(ac.destination);
  ac.decodeAudioData(Uint8Array.from(atob(clip),c=>c.charCodeAt(0)).buffer,x=>{buf=x;play()})}if(ac.state==='suspended')ac.resume()}
 for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,unlock,true);
-function hear(v){if(vol)vol.gain.setTargetAtTime(v*.35,ac.currentTime,.15)}
+function hear(v){window.sideOn=v>0;if(vol)vol.gain.setTargetAtTime(v*.35,ac.currentTime,.15)}
 function fade(o){girl.visible=o>0;girl.userData.lamp.intensity=.9*o;girl.traverse(m=>{if(m.material){m.material.transparent=o<1;m.material.opacity=o}})}
 function loop(now){requestAnimationFrame(loop);const w=window.nyWalk,s=document.getElementById('sol');
  if(!girl||!w||!s.classList.contains('land')||Math.abs(w.x-X)>45||Math.abs(w.z-Z)>32){cap.textContent='';t0=0;pov=false;if(guy)guy.visible=true;hear(0);return}
